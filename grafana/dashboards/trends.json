@@ -1,0 +1,201 @@
+{
+  "uid": "foresight-main",
+  "title": "ForeSight: trends (Tab 2, placeholder)",
+  "tags": [
+    "foresight"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "1 \u00b7 Alerts",
+      "url": "/d/foresight-alerts",
+      "icon": "bell",
+      "targetBlank": false,
+      "keepTime": false
+    },
+    {
+      "type": "link",
+      "title": "2 \u00b7 Trends",
+      "url": "/d/foresight-main",
+      "icon": "graph-bar",
+      "targetBlank": false,
+      "keepTime": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Remaining useful life (cycles)",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "foresight-influx"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "foresight-influx"
+          },
+          "refId": "A",
+          "query": "from(bucket: \"foresight\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"machine_health\" and r._field == \"rul_cycles\")\n  |> group(columns: [\"machine_id\"])\n  |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.machine_id}",
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Remaining useful life over time",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "foresight-influx"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "foresight-influx"
+          },
+          "refId": "A",
+          "query": "from(bucket: \"foresight\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"machine_health\" and r._field == \"rul_cycles\")\n  |> group(columns: [\"machine_id\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "displayName": "${__field.labels.machine_id}",
+          "min": 0,
+          "unit": "none",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 5,
+            "spanNulls": true,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "green",
+                "value": 50
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Sensors that moved most from healthy (latest, in standard deviations)",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "foresight-influx"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "foresight-influx"
+          },
+          "refId": "A",
+          "query": "from(bucket: \"foresight\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"sensor_drift\" and r._field == \"drift\")\n  |> group(columns: [\"machine_id\", \"sensor\"])\n  |> last()\n  |> group()\n  |> sort(columns: [\"machine_id\", \"_value\"], desc: true)\n  |> keep(columns: [\"machine_id\", \"sensor\", \"_value\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}

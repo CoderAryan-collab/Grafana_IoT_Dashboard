@@ -1,0 +1,163 @@
+{
+    "project": "ForeSight",
+    "dataset": "NASA C-MAPSS FD001",
+    "rul_cap": 125,
+    "feature_window_cycles": 30,
+    "drift_recent_window_cycles": 5,
+    "kept_sensors": [
+        "s2",
+        "s3",
+        "s4",
+        "s7",
+        "s8",
+        "s9",
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s17",
+        "s20",
+        "s21"
+    ],
+    "dropped_sensors": [
+        "s1",
+        "s5",
+        "s6",
+        "s10",
+        "s16",
+        "s18",
+        "s19"
+    ],
+    "feature_columns": [
+        "s2_current",
+        "s2_mean30",
+        "s2_slope30",
+        "s3_current",
+        "s3_mean30",
+        "s3_slope30",
+        "s4_current",
+        "s4_mean30",
+        "s4_slope30",
+        "s7_current",
+        "s7_mean30",
+        "s7_slope30",
+        "s8_current",
+        "s8_mean30",
+        "s8_slope30",
+        "s9_current",
+        "s9_mean30",
+        "s9_slope30",
+        "s11_current",
+        "s11_mean30",
+        "s11_slope30",
+        "s12_current",
+        "s12_mean30",
+        "s12_slope30",
+        "s13_current",
+        "s13_mean30",
+        "s13_slope30",
+        "s14_current",
+        "s14_mean30",
+        "s14_slope30",
+        "s15_current",
+        "s15_mean30",
+        "s15_slope30",
+        "s17_current",
+        "s17_mean30",
+        "s17_slope30",
+        "s20_current",
+        "s20_mean30",
+        "s20_slope30",
+        "s21_current",
+        "s21_mean30",
+        "s21_slope30"
+    ],
+    "sensor_ranges": {
+        "s2": {
+            "min": 641.096095,
+            "max": 644.540755
+        },
+        "s3": {
+            "min": 1570.705725,
+            "max": 1613.837025
+        },
+        "s4": {
+            "min": 1384.042665,
+            "max": 1441.2752850000002
+        },
+        "s7": {
+            "min": 550.104465,
+            "max": 555.968685
+        },
+        "s8": {
+            "min": 2387.892465,
+            "max": 2388.380685
+        },
+        "s9": {
+            "min": 9013.165079999999,
+            "max": 9230.902320000003
+        },
+        "s11": {
+            "min": 46.832314999999994,
+            "max": 48.48453500000002
+        },
+        "s12": {
+            "min": 518.7314650000001,
+            "max": 523.431685
+        },
+        "s13": {
+            "min": 2387.888,
+            "max": 2388.392
+        },
+        "s14": {
+            "min": 8092.286065000001,
+            "max": 8287.011085
+        },
+        "s15": {
+            "min": 8.328878499999998,
+            "max": 8.579984500000002
+        },
+        "s17": {
+            "min": 388.1,
+            "max": 398.9
+        },
+        "s20": {
+            "min": 38.138000000000005,
+            "max": 39.361999999999995
+        },
+        "s21": {
+            "min": 22.89198785,
+            "max": 23.614713650000002
+        }
+    },
+    "sensor_range_method": "0.1st and 99.9th training percentiles with 10 percent padding",
+    "status_limits": {
+        "red_below_cycles": 20,
+        "amber_min_cycles": 20,
+        "amber_max_cycles": 50,
+        "green_above_cycles": 50,
+        "anomaly_changes_green_to_amber": true
+    },
+    "anomaly_model": {
+        "algorithm": "IsolationForest",
+        "healthy_training_fraction": 0.3,
+        "contamination": "auto"
+    },
+    "machine_priority": {
+        "M1": {
+            "criticality": null,
+            "downtime_cost_per_hour": null
+        },
+        "M2": {
+            "criticality": null,
+            "downtime_cost_per_hour": null
+        },
+        "M3": {
+            "criticality": null,
+            "downtime_cost_per_hour": null
+        }
+    },
+    "priority_values_note": "Awaiting machine criticality and downtime cost values from Arushi.",
+    "sensor_validation_note": "Aryan's gateway should check missing, frozen and out-of-range sensor readings before calling score()."
+}

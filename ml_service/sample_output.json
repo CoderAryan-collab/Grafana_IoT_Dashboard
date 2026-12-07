@@ -1,0 +1,21 @@
+{
+    "machine_id": "SAMPLE_M1",
+    "cycle": 30,
+    "rul_cycles": 122,
+    "anomaly": false,
+    "status": "green",
+    "top_drift": [
+        {
+            "sensor": "s2",
+            "drift": -1.019
+        },
+        {
+            "sensor": "s21",
+            "drift": -0.408
+        },
+        {
+            "sensor": "s3",
+            "drift": 0.358
+        }
+    ]
+}

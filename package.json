@@ -1,0 +1,27 @@
+{
+  "name": "foresight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ForeSight live system: simulator -> MQTT -> gateway (scoring) -> InfluxDB -> Grafana",
+  "scripts": {
+    "dev:simulator": "tsx src/simulator/index.ts",
+    "dev:gateway": "tsx src/gateway/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start:simulator": "node dist/simulator/index.js",
+    "start:gateway": "node dist/gateway/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "smoke": "tsx scripts/smoke-test.ts",
+    "licence:server": "tsx scripts/licence-server.ts",
+    "licence:token": "tsx scripts/licence-server.ts token"
+  },
+  "dependencies": {
+    "@influxdata/influxdb-client": "^1.35.0",
+    "mqtt": "^5.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "aedes": "^0.51.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

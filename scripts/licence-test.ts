@@ -1,0 +1,28 @@
+import { Licence } from "../src/gateway/licence";
+import { readFileSync, rmSync } from "node:fs";
+import { spawnSync, spawn } from "node:child_process";
+const pub = readFileSync("licence/public.pem", "utf8");
+const tok = (secs: number) => spawnSync("npx", ["tsx", "scripts/licence-server.ts", "token"], { env: { ...process.env, LEASE_SECONDS: String(secs) }, encoding: "utf8" }).stdout.trim();
+let fails = 0;
+const check = (n: string, ok: boolean) => { console.log(`${ok ? "PASS" : "FAIL"} ${n}`); if (!ok) fails++; };
+(async () => {
+  rmSync("/tmp/lt", { recursive: true, force: true });
+  let l = new Licence("/tmp/lt", pub);
+  check("no token -> none (limited)", l.status().state === "none" && !l.fullAccess);
+  process.env.LICENCE_TOKEN = tok(3600 * 24 * 10);
+  l = new Licence("/tmp/lt2", pub); check("10 days left -> active", l.status().state === "active" && l.fullAccess);
+  process.env.LICENCE_TOKEN = tok(3600);
+  l = new Licence("/tmp/lt3", pub); check("1 hour left -> warning", l.status().state === "warning" && l.fullAccess);
+  process.env.LICENCE_TOKEN = tok(100);
+  l = new Licence("/tmp/lt4", pub, 10);
+  check("after expiry -> limited", l.status(Date.now() + 200_000).state === "limited");
+  process.env.LICENCE_TOKEN = tok(100).replace(/.$/, "A");
+  l = new Licence("/tmp/lt5", pub); check("tampered token -> none", l.status().state === "none");
+  const srv = spawn("npx", ["tsx", "scripts/licence-server.ts"], { env: { ...process.env, LEASE_SECONDS: "3600", LICENCE_PORT: "9123" }, stdio: "pipe" });
+  await new Promise((r) => setTimeout(r, 2500));
+  l = new Licence("/tmp/lt6", pub);
+  const ok = await l.renew("http://localhost:9123", [{ machine_id: "M2", sensor: "s4", problem: "Frozen" }], { alarms: 3, answers: 2 });
+  check("renew gets a valid token", ok && l.status().state === "warning" && l.status().last_renewal !== null);
+  check("renew fails safely when server is down", !(await new Licence("/tmp/lt7", pub).renew("http://localhost:9", [], { alarms: 0, answers: 0 })));
+  srv.kill(); process.exit(fails ? 1 : 0);
+})();

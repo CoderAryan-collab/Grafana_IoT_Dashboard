@@ -1,0 +1,22 @@
+# Dependencies & environments
+node_modules/
+.venv/
+venv/
+dist/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# IDE & system
+.idea/
+.vscode/
+*.swp
+
+# Environment & secrets
+.env
+licence/private.pem
+
+# Local data & state
+state/
+data/*.txt

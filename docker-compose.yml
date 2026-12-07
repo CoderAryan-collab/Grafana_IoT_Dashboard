@@ -1,0 +1,97 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  influxdb:
+    image: influxdb:2.7
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USER:-admin}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-foresight-pass}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG:-foresight}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET:-foresight}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-foresight-dev-token}
+    volumes:
+      - influx-data:/var/lib/influxdb2
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      # Open straight on Tab 1, with no login for viewers (demo setup). Log in as admin to edit.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/alerts.json
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: dark
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-foresight-dev-token}
+      INFLUX_ORG: ${INFLUX_ORG:-foresight}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-foresight}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - influxdb
+    restart: unless-stopped
+
+  gateway:
+    build: .
+    command: ["node", "dist/gateway/index.js"]
+    environment:
+      MQTT_URL: mqtt://mosquitto:1883
+      INFLUX_URL: http://influxdb:8086
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-foresight-dev-token}
+      INFLUX_ORG: ${INFLUX_ORG:-foresight}
+      INFLUX_BUCKET: ${INFLUX_BUCKET:-foresight}
+      # Leave empty to use the built-in placeholder scorer.
+      # Set to Avinash's model service, e.g. http://host.docker.internal:8000/score
+      SCORER_URL: ${SCORER_URL:-}
+      STATE_DIR: /app/state
+      API_PORT: "8080"
+      # Adds SIMULATED past alarms and technician answers on the very first run. Set to false for real use.
+      DEMO_HISTORY: ${DEMO_HISTORY:-true}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./state:/app/state
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - mosquitto
+      - influxdb
+    restart: unless-stopped
+
+  simulator:
+    build: .
+    command: ["node", "dist/simulator/index.js"]
+    environment:
+      MQTT_URL: mqtt://mosquitto:1883
+      DATA_FILE: /app/data/train_FD001.txt
+      DEMO_FILE: /app/data/demo_engines.csv
+      DEMO_UNITS: ${DEMO_UNITS:-24,3,83}
+      MACHINES: ${MACHINES:-3}
+      INTERVAL_MS: ${INTERVAL_MS:-1000}
+      START_AT_FRACTION: ${START_AT_FRACTION:-0}
+      # Optional sensor faults to demo the sensor alarms, e.g. M2:s4:frozen:40,M3:s7:missing:60
+      FAULTS: ${FAULTS:-}
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      - mosquitto
+      - gateway
+    restart: unless-stopped
+
+volumes:
+  influx-data:
+  grafana-data:
